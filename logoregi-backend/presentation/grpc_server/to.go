@@ -174,7 +174,7 @@ func ToProductParam(product *pos.ProductParam) *application.ProductParam {
 		}),
 		Amount:          product.Amount,
 		StockId:         product.StockId,
-		CupStockId:		 product.CupStockId,
+		CupStockId:      product.CupStockId,
 		IsManagingOrder: product.IsManagingOrder,
 		IsOlUseKitchen:  product.IsOlUseKitchen,
 	}

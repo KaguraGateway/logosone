@@ -119,6 +119,10 @@ export const getDiscounts: typeof PosService["method"]["getDiscounts"];
  */
 export const postDiscount: typeof PosService["method"]["postDiscount"];
 /**
+ * @generated from rpc cafelogos.pos.PosService.DeleteDiscount
+ */
+export const deleteDiscount: typeof PosService["method"]["deleteDiscount"];
+/**
  * @generated from rpc cafelogos.pos.PosService.GetDailySales
  */
 export const getDailySales: typeof PosService["method"]["getDailySales"];

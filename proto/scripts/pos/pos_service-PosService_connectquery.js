@@ -147,6 +147,11 @@ export const getDiscounts = PosService.method.getDiscounts;
 export const postDiscount = PosService.method.postDiscount;
 
 /**
+ * @generated from rpc cafelogos.pos.PosService.DeleteDiscount
+ */
+export const deleteDiscount = PosService.method.deleteDiscount;
+
+/**
  * @generated from rpc cafelogos.pos.PosService.GetDailySales
  */
 export const getDailySales = PosService.method.getDailySales;

@@ -73,30 +73,35 @@ func (uc *cancelPaymentUseCase) collectRestoreStocks(ctx context.Context, paymen
 	stocks := make(map[string]*model.Stock)
 	order := make([]string, 0)
 
+	restoreStock := func(s *model.Stock, quantity int32) {
+		if s == nil {
+			return
+		}
+		stock, ok := stocks[s.GetId()]
+		if !ok {
+			stock = s
+			stocks[stock.GetId()] = stock
+			order = append(order, stock.GetId())
+		}
+		stock.Quantity += quantity
+	}
 	for _, orderId := range payment.GetOrderIds() {
 		o, err := uc.orderQS.FindById(ctx, orderId)
 		if err != nil {
 			return nil, err
 		}
 		for _, item := range o.GetOrderItems() {
-			brew := item.GetCoffeeHowToBrew()
-			if len(brew.GetId()) != 0 {
-				continue
-			}
 			product, err := uc.productQS.FindById(ctx, item.GetProductId())
 			if err != nil {
 				return nil, err
 			}
-			if product.Stock == nil {
-				continue
+			// カップは全商品で戻す
+			restoreStock(product.CupStock, int32(item.Quantity))
+			// 商品在庫はコーヒー以外だけ戻す
+			brew := item.GetCoffeeHowToBrew()
+			if len(brew.GetId()) == 0 {
+				restoreStock(product.Stock, int32(item.Quantity))
 			}
-			stock, ok := stocks[product.Stock.GetId()]
-			if !ok {
-				stock = product.Stock
-				stocks[stock.GetId()] = stock
-				order = append(order, stock.GetId())
-			}
-			stock.Quantity = stock.Quantity + int32(item.Quantity)
 		}
 	}
 

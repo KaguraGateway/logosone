@@ -46,11 +46,11 @@ func (uc *postProductUseCase) Execute(ctx context.Context, param *ProductParam) 
 	productType := model.ProductType(param.ProductType)
 
 	var cupStock *model.Stock
-	if len(param.CupStockId) !=0{
-		cupStock, err=uc.stockRepo.FindById(cctx, param.CupStockId)
-	if err!=nil{
-		return errors.Join(err, ErrFailedFetchStock)
-	   }
+	if len(param.CupStockId) != 0 {
+		cupStock, err = uc.stockRepo.FindById(cctx, param.CupStockId)
+		if err != nil {
+			return errors.Join(err, ErrFailedFetchStock)
+		}
 	}
 	var product model.Product
 	if productType == model.ProductType(model.Coffee) {

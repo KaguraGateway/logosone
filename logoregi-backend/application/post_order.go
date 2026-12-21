@@ -78,6 +78,24 @@ func (uc *postOrderUseCase) Execute(ctx context.Context, param PostOrderParam) (
 
 	var orderItems []model.OrderItem
 	var updateStocks []*model.Stock
+	// 同じ在庫を複数の明細が使う場合があるため、在庫IDごとにまとめて減らす
+	stocks := make(map[string]*model.Stock)
+	consumeStock := func(stock *model.Stock, quantity int32) error {
+		if stock == nil {
+			return nil
+		}
+		current, ok := stocks[stock.GetId()]
+		if !ok {
+			current = stock
+			stocks[stock.GetId()] = current
+			updateStocks = append(updateStocks, current)
+		}
+		if current.Quantity < quantity {
+			return ErrProductStockShortage
+		}
+		current.Quantity -= quantity
+		return nil
+	}
 	for _, item := range param.OrderItems {
 		product, err := uc.productQS.FindById(ctx, item.ProductId)
 		if err != nil {
@@ -87,15 +105,9 @@ func (uc *postOrderUseCase) Execute(ctx context.Context, param PostOrderParam) (
 		// コーヒの場合とその他で処理が違うので分岐
 		if len(item.CoffeeBrewId) == 0 {
 			orderItem = model.NewOrderItem(*product, item.Quantity)
-			// 在庫減らす
-			if product.Stock != nil {
-				// 在庫チェック
-				if product.Stock.Quantity < int32(item.Quantity) {
-					return nil, nil, ErrProductStockShortage
-				}
-				// 減らす
-				product.Stock.Quantity = product.Stock.Quantity - int32(item.Quantity)
-				updateStocks = append(updateStocks, product.Stock)
+			// 在庫を減らす
+			if err := consumeStock(product.Stock, int32(item.Quantity)); err != nil {
+				return nil, nil, err
 			}
 		} else {
 			coffeeBrew, err := uc.coffeeBrewRepo.FindById(ctx, item.CoffeeBrewId)
@@ -106,6 +118,10 @@ func (uc *postOrderUseCase) Execute(ctx context.Context, param PostOrderParam) (
 			if err != nil {
 				return nil, nil, err
 			}
+		}
+		//カップを減らす（コーヒーもその他も共通）
+		if err := consumeStock(product.CupStock, int32(item.Quantity)); err != nil {
+			return nil, nil, err
 		}
 		// 価格チェック
 		if orderItem.GetProductAmount() != item.Amount {

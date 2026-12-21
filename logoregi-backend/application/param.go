@@ -23,7 +23,7 @@ type ProductParam struct {
 	CoffeeBrews       []CoffeeBrewParam
 	Amount            uint64
 	StockId           string
-	CupStockId		  string
+	CupStockId        string
 	IsManagingOrder   bool
 	IsOlUseKitchen    bool
 }

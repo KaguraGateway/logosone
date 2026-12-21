@@ -34,6 +34,11 @@ func (i *productDb) Save(ctx context.Context, product *model.Product) error {
 	if product.ProductType == model.ProductType(model.Other) {
 		stockId = product.Stock.GetId()
 	}
+	// ALL products
+	cupStockId := ""
+	if product.CupStock != nil {
+		cupStockId = product.CupStock.GetId()
+	}
 
 	daoProduct := &dao.Product{
 		ID:              product.GetId(),
@@ -45,6 +50,7 @@ func (i *productDb) Save(ctx context.Context, product *model.Product) error {
 		CoffeeBeanID:    coffeeBeanId,
 		Amount:          amount,
 		StockId:         stockId,
+		CupStockId:      cupStockId,
 		CreatedAt:       product.GetCreatedAt().StdTime(),
 		UpdatedAt:       product.GetUpdatedAt().StdTime(),
 		IsManagingOrder: product.IsManagingOrder,
@@ -58,6 +64,7 @@ func (i *productDb) Save(ctx context.Context, product *model.Product) error {
 		Set("coffee_bean_id = EXCLUDED.coffee_bean_id").
 		Set("amount = EXCLUDED.amount").
 		Set("stock_id = EXCLUDED.stock_id").
+		Set("cup_stock_id=EXCLUDED.cup_stock_id").
 		Set("is_managing_order = EXCLUDED.is_managing_order").
 		Set("is_ol_use_kitchen = EXCLUDED.is_ol_use_kitchen").
 		Exec(ctx); err != nil {
@@ -101,6 +108,12 @@ func toProduct(product *dao.Product) *model.Product {
 		stock = model.ReconstructStock(product.StockId, product.Stock.Name, int32(product.Stock.Quantity), synchro.In[tz.UTC](product.Stock.CreatedAt), synchro.In[tz.UTC](product.Stock.UpdatedAt))
 	}
 
+	// All Products
+	var cupStock *model.Stock
+	if product.CupStock != nil {
+		cupStock = model.ReconstructStock(product.CupStockId, product.CupStock.Name, int32(product.CupStock.Quantity), synchro.In[tz.UTC](product.CupStock.CreatedAt), synchro.In[tz.UTC](product.CupStock.UpdatedAt))
+	}
+
 	return model.ReconstructProduct(
 		product.ID,
 		*model.ReconstructProductName(product.Name),
@@ -114,6 +127,7 @@ func toProduct(product *dao.Product) *model.Product {
 		productCoffeeBrews,
 		uint64(product.Amount),
 		stock,
+		cupStock,
 		product.IsManagingOrder,
 		product.IsOlUseKitchen,
 	)
@@ -121,7 +135,7 @@ func toProduct(product *dao.Product) *model.Product {
 
 func (i *productQueryServiceDb) FindAll(ctx context.Context) ([]*model.Product, error) {
 	daoProducts := make([]dao.Product, 0)
-	if err := i.db.NewSelect().Model(&daoProducts).Column("product.*").Relation("Category").Relation("CoffeeBean").Relation("Stock").Relation("CoffeeBrews").Order("id ASC").Scan(ctx); err != nil {
+	if err := i.db.NewSelect().Model(&daoProducts).Column("product.*").Relation("Category").Relation("CoffeeBean").Relation("Stock").Relation("CupStock").Relation("CoffeeBrews").Order("id ASC").Scan(ctx); err != nil {
 		return nil, err
 	}
 
@@ -137,6 +151,7 @@ func (i *productQueryServiceDb) FindById(ctx context.Context, id string) (*model
 		Relation("Category").
 		Relation("CoffeeBean").
 		Relation("Stock").
+		Relation("CupStock").
 		Relation("CoffeeBrews").Where("product.id = ?", id).Scan(ctx); err != nil {
 		return nil, err
 	}

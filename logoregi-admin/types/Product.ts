@@ -19,6 +19,10 @@ export type Product = {
   stockId?: string;
   stockName?: string;
   stockQuantity?: number;
+  // All Products
+  cupStockId?: string;
+  cupStockName?: string;
+  cupStockQuantity?: number;
 
   isManagingOrder: boolean;
   isOlUseKitchen: boolean;
@@ -40,6 +44,9 @@ export function toProductFromProto(product: ProtoProduct): Product {
     stockId: product.stock?.id,
     stockName: product.stock?.name,
     stockQuantity: product.stock?.quantity,
+    cupStockId: product.cupStock?.id,
+    cupStockName: product.cupStock?.name,
+    cupStockQuantity: product.cupStock?.quantity,
     isManagingOrder: product.isManagingOrder,
     isOlUseKitchen: product.isOlKitchen,
   };

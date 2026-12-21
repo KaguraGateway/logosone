@@ -37,6 +37,7 @@ func (s *GrpcServer) GetProducts(ctx context.Context, _ *connect.Request[common.
 				}),
 				Amount:          amount,
 				Stock:           ToProtoStock(product.Stock),
+				CupStock:        ToProtoStock(product.CupStock),
 				IsManagingOrder: product.IsManagingOrder,
 				IsOlKitchen:     product.IsOlUseKitchen,
 			}

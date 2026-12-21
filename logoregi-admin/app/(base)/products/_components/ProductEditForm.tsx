@@ -128,6 +128,16 @@ export function ProductEditForm(props: Props) {
         })
       : undefined
   );
+  // All Products
+  const [cupStock, setCupStock] = useState<Option | undefined>(
+    props.product?.cupStockId != null
+      ? toOptionFromStock({
+          id: props.product.cupStockId,
+          name: props.product.cupStockName ?? '',
+          quantity: props.product.cupStockQuantity ?? 0,
+        })
+      : undefined
+  );
 
   // Dialog
   const [isOpenCategoryForm, setIsOpenCategoryForm] = useState(false);
@@ -213,6 +223,7 @@ export function ProductEditForm(props: Props) {
       }),
       amount: BigInt(amount),
       stockId: stock?.value ?? '',
+      cupStockId: cupStock?.value ?? '',
       isManagingOrder: isManagingOrder,
       isOlUseKitchen: isOlUseKitchen,
     });
@@ -380,6 +391,13 @@ export function ProductEditForm(props: Props) {
               />
             </HStack>
           )}
+          <SelectWithAdd
+            label="使用カップ（任意）"
+            items={createListCollection({items: stocks})}
+            onAdd={onAddStock}
+            selectedOption={cupStock}
+            onChange={(details) => setCupStock(details)}
+          />
           <VStack alignItems="flex-start">
             <Switch
               label="OrderLinkでの注文管理を利用するか"

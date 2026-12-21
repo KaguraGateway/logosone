@@ -266,6 +266,7 @@ message Product {
     // Only Other
     uint64 amount = 11;
     Stock stock = 12;
+    Stock cup_stock = 13;
 
     // Only Admin
     bool is_managing_order = 20; // 注文管理を行うかどうか
@@ -283,6 +284,7 @@ message ProductParam {
     // Only Other
     uint64 amount = 8;
     string stock_id = 9;
+    string cup_stock_id = 10;
 
     // Only Admin
     bool is_managing_order = 20; // 注文管理を行うかどうか

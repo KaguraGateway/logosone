@@ -15,6 +15,8 @@ type Product struct {
 	Amount       uint64
 	StockId      string
 	Stock        *Stock    `bun:"rel:has-one,join:stock_id=id"`
+	CupStockId   string    `bun:",nullzero"`
+	CupStock	 *Stock	   `bun:"rel:has-one,join:cup_stock_id=id"`
 	CreatedAt    time.Time `bun:",nullzero,notnull"`
 	UpdatedAt    time.Time `bun:",nullzero,notnull,default:current_timestamp"`
 

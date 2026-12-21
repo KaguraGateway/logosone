@@ -22,12 +22,14 @@ type Product struct {
 	// Only Other
 	amount uint64
 	Stock  *Stock
+	//All products(未設定なら　nil)
+	CupStock *Stock
 	// Only Admin
 	IsManagingOrder bool
 	IsOlUseKitchen  bool
 }
 
-func NewProductCoffee(productName ProductName, productCategory ProductCategory, color string, isNowSales bool, coffeeBean CoffeeBean, brews []*ProductCoffeeBrew, isManagingOrder bool, isOlUseKitchen bool) *Product {
+func NewProductCoffee(productName ProductName, productCategory ProductCategory, color string, isNowSales bool, coffeeBean CoffeeBean, brews []*ProductCoffeeBrew, cupStock *Stock, isManagingOrder bool, isOlUseKitchen bool) *Product {
 	product := &Product{
 		productId:       ulid.Make().String(),
 		ProductName:     productName,
@@ -41,11 +43,12 @@ func NewProductCoffee(productName ProductName, productCategory ProductCategory, 
 		CoffeeBrews:     brews,
 		IsManagingOrder: isManagingOrder,
 		IsOlUseKitchen:  isOlUseKitchen,
+		CupStock:        cupStock,
 	}
 	return product
 }
 
-func NewProductOther(productName ProductName, productCategory ProductCategory, color string, isNowSales bool, amount uint64, stock Stock, isManagingOrder bool, isOlUseKitchen bool) *Product {
+func NewProductOther(productName ProductName, productCategory ProductCategory, color string, isNowSales bool, amount uint64, stock Stock, cupStock *Stock, isManagingOrder bool, isOlUseKitchen bool) *Product {
 	product := &Product{
 		productId:       ulid.Make().String(),
 		ProductName:     productName,
@@ -58,11 +61,12 @@ func NewProductOther(productName ProductName, productCategory ProductCategory, c
 		Stock:           &stock,
 		IsManagingOrder: isManagingOrder,
 		IsOlUseKitchen:  isOlUseKitchen,
+		CupStock:        cupStock,
 	}
 	return product
 }
 
-func ReconstructProduct(productId string, productName ProductName, productCategory ProductCategory, productType ProductType, color string, isNowSales bool, createdAt synchro.Time[tz.UTC], updatedAt synchro.Time[tz.UTC], coffeeBean *CoffeeBean, brews []*ProductCoffeeBrew, amount uint64, stock *Stock, isManagingOrder bool, isOlUseKitchen bool) *Product {
+func ReconstructProduct(productId string, productName ProductName, productCategory ProductCategory, productType ProductType, color string, isNowSales bool, createdAt synchro.Time[tz.UTC], updatedAt synchro.Time[tz.UTC], coffeeBean *CoffeeBean, brews []*ProductCoffeeBrew, amount uint64, stock *Stock, cupStock *Stock, isManagingOrder bool, isOlUseKitchen bool) *Product {
 	return &Product{
 		productId:       productId,
 		ProductName:     productName,
@@ -78,6 +82,7 @@ func ReconstructProduct(productId string, productName ProductName, productCatego
 		Stock:           stock,
 		IsManagingOrder: isManagingOrder,
 		IsOlUseKitchen:  isOlUseKitchen,
+		CupStock:        cupStock,
 	}
 }
 

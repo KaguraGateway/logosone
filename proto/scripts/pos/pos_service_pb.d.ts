@@ -988,6 +988,11 @@ export declare type Product = Message<"cafelogos.pos.Product"> & {
   stock?: Stock;
 
   /**
+   * @generated from field: cafelogos.pos.Stock cup_stock = 13;
+   */
+  cupStock?: Stock;
+
+  /**
    * Only Admin
    *
    * 注文管理を行うかどうか
@@ -1062,6 +1067,11 @@ export declare type ProductParam = Message<"cafelogos.pos.ProductParam"> & {
    * @generated from field: string stock_id = 9;
    */
   stockId: string;
+
+  /**
+   * @generated from field: string cup_stock_id = 10;
+   */
+  cupStockId: string;
 
   /**
    * Only Admin

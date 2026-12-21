@@ -36,8 +36,8 @@ func (i *productDb) Save(ctx context.Context, product *model.Product) error {
 	}
 	// ALL products
 	cupStockId := ""
-	if product.CupStock!=nil{
-		cupStockId=product.CupStock.GetId()
+	if product.CupStock != nil {
+		cupStockId = product.CupStock.GetId()
 	}
 
 	daoProduct := &dao.Product{
@@ -50,7 +50,7 @@ func (i *productDb) Save(ctx context.Context, product *model.Product) error {
 		CoffeeBeanID:    coffeeBeanId,
 		Amount:          amount,
 		StockId:         stockId,
-		CupStockId:		 cupStockId,
+		CupStockId:      cupStockId,
 		CreatedAt:       product.GetCreatedAt().StdTime(),
 		UpdatedAt:       product.GetUpdatedAt().StdTime(),
 		IsManagingOrder: product.IsManagingOrder,
@@ -110,8 +110,8 @@ func toProduct(product *dao.Product) *model.Product {
 
 	// All Products
 	var cupStock *model.Stock
-	if product.CupStock!=nil{
-		cupStock=model.ReconstructStock(product.CupStockId, product.CupStock.Name, int32(product.CupStock.Quantity), synchro.In[tz.UTC](product.CupStock.CreatedAt), synchro.In[tz.UTC](product.CupStock.UpdatedAt))
+	if product.CupStock != nil {
+		cupStock = model.ReconstructStock(product.CupStockId, product.CupStock.Name, int32(product.CupStock.Quantity), synchro.In[tz.UTC](product.CupStock.CreatedAt), synchro.In[tz.UTC](product.CupStock.UpdatedAt))
 	}
 
 	return model.ReconstructProduct(

@@ -140,6 +140,15 @@ func (uc *updateProductUseCase) Execute(ctx context.Context, id string, param *P
 		}
 		product.Stock = stock
 	}
+	if len(param.CupStockId) == 0{
+		product.CupStock = nil
+	}else{
+		cupStock, err := uc.stockRepo.FindById(cctx, param.CupStockId)
+		if err!=nil{
+			return errors.Join(err, ErrInvalidParam)
+		}
+		product.CupStock = cupStock
+	}
 
 	if err := uc.productRepo.Save(cctx, product); err != nil {
 		return err

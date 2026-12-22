@@ -180,6 +180,12 @@ public protocol Cafelogos_Pos_PosServiceClientInterface: Sendable {
     func `postDiscount`(request: Cafelogos_Pos_PostDiscountRequest, headers: Connect.Headers) async -> ResponseMessage<Cafelogos_Common_Empty>
 
     @discardableResult
+    func `deleteDiscount`(request: Cafelogos_Pos_DeleteDiscountRequest, headers: Connect.Headers, completion: @escaping @Sendable (ResponseMessage<Cafelogos_Common_Empty>) -> Void) -> Connect.Cancelable
+
+    @available(iOS 13, *)
+    func `deleteDiscount`(request: Cafelogos_Pos_DeleteDiscountRequest, headers: Connect.Headers) async -> ResponseMessage<Cafelogos_Common_Empty>
+
+    @discardableResult
     func `getDailySales`(request: Cafelogos_Pos_GetDailySalesRequest, headers: Connect.Headers, completion: @escaping @Sendable (ResponseMessage<Cafelogos_Pos_GetDailySalesResponse>) -> Void) -> Connect.Cancelable
 
     @available(iOS 13, *)
@@ -495,6 +501,16 @@ public final class Cafelogos_Pos_PosServiceClient: Cafelogos_Pos_PosServiceClien
     }
 
     @discardableResult
+    public func `deleteDiscount`(request: Cafelogos_Pos_DeleteDiscountRequest, headers: Connect.Headers = [:], completion: @escaping @Sendable (ResponseMessage<Cafelogos_Common_Empty>) -> Void) -> Connect.Cancelable {
+        return self.client.unary(path: "/cafelogos.pos.PosService/DeleteDiscount", idempotencyLevel: .unknown, request: request, headers: headers, completion: completion)
+    }
+
+    @available(iOS 13, *)
+    public func `deleteDiscount`(request: Cafelogos_Pos_DeleteDiscountRequest, headers: Connect.Headers = [:]) async -> ResponseMessage<Cafelogos_Common_Empty> {
+        return await self.client.unary(path: "/cafelogos.pos.PosService/DeleteDiscount", idempotencyLevel: .unknown, request: request, headers: headers)
+    }
+
+    @discardableResult
     public func `getDailySales`(request: Cafelogos_Pos_GetDailySalesRequest, headers: Connect.Headers = [:], completion: @escaping @Sendable (ResponseMessage<Cafelogos_Pos_GetDailySalesResponse>) -> Void) -> Connect.Cancelable {
         return self.client.unary(path: "/cafelogos.pos.PosService/GetDailySales", idempotencyLevel: .unknown, request: request, headers: headers, completion: completion)
     }
@@ -564,6 +580,7 @@ public final class Cafelogos_Pos_PosServiceClient: Cafelogos_Pos_PosServiceClien
             public static let getSeats = Connect.MethodSpec(name: "GetSeats", service: "cafelogos.pos.PosService", type: .unary)
             public static let getDiscounts = Connect.MethodSpec(name: "GetDiscounts", service: "cafelogos.pos.PosService", type: .unary)
             public static let postDiscount = Connect.MethodSpec(name: "PostDiscount", service: "cafelogos.pos.PosService", type: .unary)
+            public static let deleteDiscount = Connect.MethodSpec(name: "DeleteDiscount", service: "cafelogos.pos.PosService", type: .unary)
             public static let getDailySales = Connect.MethodSpec(name: "GetDailySales", service: "cafelogos.pos.PosService", type: .unary)
             public static let getProductSales = Connect.MethodSpec(name: "GetProductSales", service: "cafelogos.pos.PosService", type: .unary)
             public static let getSalesByTimeSlot = Connect.MethodSpec(name: "GetSalesByTimeSlot", service: "cafelogos.pos.PosService", type: .unary)

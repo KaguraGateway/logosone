@@ -12,3 +12,7 @@ var ErrPaymentAmountDiff = errors.New("payment amount diff")
 var ErrPaymentChangeAmountDiff = errors.New("Wrong change.")
 var ErrPaymentNotEnough = errors.New("Payment not enough")
 var ErrProductStockShortage = errors.New("Product stock shortage")
+var ErrDiscountIdRequired = errors.New("discount id is required")
+
+// ErrDiscountNotFound 割引券が存在しないか、削除済み。POSの会計画面や管理画面にそのまま表示される
+var ErrDiscountNotFound = errors.New("discount not found (it may have been deleted)")

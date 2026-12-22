@@ -241,6 +241,7 @@ func buildInjector(db *bun.DB, ticketClient ticketconnect.TicketServiceClient, o
 	do.Provide(i, application.NewCancelPaymentUseCase)
 	do.Provide(i, application.NewGetDiscountsUseCase)
 	do.Provide(i, application.NewPostDiscountUseCase)
+	do.Provide(i, application.NewDeleteDiscountUseCase)
 	do.Provide(i, application.NewPostClientUseCase)
 	do.Provide(i, application.NewGetExternalPaymentUseCase)
 	// 売上分析用のユースケース

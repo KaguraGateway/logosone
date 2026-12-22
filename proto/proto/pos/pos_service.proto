@@ -47,6 +47,7 @@ service PosService {
 
     rpc GetDiscounts(common.Empty) returns (GetDiscountsResponse) {}
     rpc PostDiscount(PostDiscountRequest) returns (common.Empty) {}
+    rpc DeleteDiscount(DeleteDiscountRequest) returns (common.Empty) {}
 
     rpc GetDailySales(GetDailySalesRequest) returns (GetDailySalesResponse) {}
     rpc GetProductSales(GetProductSalesRequest) returns (GetProductSalesResponse) {}
@@ -436,4 +437,8 @@ message ProductSale {
     // コーヒー淹れ方用のフィールド
     string coffee_brew_id = 7; // コーヒー淹れ方ID
     string coffee_brew_name = 8; // コーヒー淹れ方名
+}
+
+message DeleteDiscountRequest {
+    string discount_id = 1;
 }

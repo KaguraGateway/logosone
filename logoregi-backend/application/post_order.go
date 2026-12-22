@@ -2,12 +2,14 @@ package application
 
 import (
 	"context"
+	"database/sql"
 	"log"
 
 	"github.com/Code-Hex/synchro"
 	"github.com/Code-Hex/synchro/tz"
 	"github.com/KaguraGateway/logosone/logoregi-backend/domain/model"
 	"github.com/KaguraGateway/logosone/logoregi-backend/domain/repository"
+	"github.com/cockroachdb/errors"
 	"github.com/samber/do"
 )
 
@@ -119,6 +121,10 @@ func (uc *postOrderUseCase) Execute(ctx context.Context, param PostOrderParam) (
 	for _, item := range param.OrderDiscounts {
 		discount, err := uc.discountRepo.FindById(ctx, item.DiscountId)
 		if err != nil {
+			// POSが割引一覧を取得した後に、管理画面で削除された場合など
+			if errors.Is(err, sql.ErrNoRows) {
+				return nil, nil, ErrDiscountNotFound
+			}
 			return nil, nil, err
 		}
 		// 価格チェック

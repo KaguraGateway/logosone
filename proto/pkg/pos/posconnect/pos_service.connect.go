@@ -102,6 +102,9 @@ const (
 	PosServiceGetDiscountsProcedure = "/cafelogos.pos.PosService/GetDiscounts"
 	// PosServicePostDiscountProcedure is the fully-qualified name of the PosService's PostDiscount RPC.
 	PosServicePostDiscountProcedure = "/cafelogos.pos.PosService/PostDiscount"
+	// PosServiceDeleteDiscountProcedure is the fully-qualified name of the PosService's DeleteDiscount
+	// RPC.
+	PosServiceDeleteDiscountProcedure = "/cafelogos.pos.PosService/DeleteDiscount"
 	// PosServiceGetDailySalesProcedure is the fully-qualified name of the PosService's GetDailySales
 	// RPC.
 	PosServiceGetDailySalesProcedure = "/cafelogos.pos.PosService/GetDailySales"
@@ -147,6 +150,7 @@ var (
 	posServiceGetSeatsMethodDescriptor                = posServiceServiceDescriptor.Methods().ByName("GetSeats")
 	posServiceGetDiscountsMethodDescriptor            = posServiceServiceDescriptor.Methods().ByName("GetDiscounts")
 	posServicePostDiscountMethodDescriptor            = posServiceServiceDescriptor.Methods().ByName("PostDiscount")
+	posServiceDeleteDiscountMethodDescriptor          = posServiceServiceDescriptor.Methods().ByName("DeleteDiscount")
 	posServiceGetDailySalesMethodDescriptor           = posServiceServiceDescriptor.Methods().ByName("GetDailySales")
 	posServiceGetProductSalesMethodDescriptor         = posServiceServiceDescriptor.Methods().ByName("GetProductSales")
 	posServiceGetSalesByTimeSlotMethodDescriptor      = posServiceServiceDescriptor.Methods().ByName("GetSalesByTimeSlot")
@@ -184,6 +188,7 @@ type PosServiceClient interface {
 	GetSeats(context.Context, *connect.Request[common.Empty]) (*connect.Response[pos.GetSeatsResponse], error)
 	GetDiscounts(context.Context, *connect.Request[common.Empty]) (*connect.Response[pos.GetDiscountsResponse], error)
 	PostDiscount(context.Context, *connect.Request[pos.PostDiscountRequest]) (*connect.Response[common.Empty], error)
+	DeleteDiscount(context.Context, *connect.Request[pos.DeleteDiscountRequest]) (*connect.Response[common.Empty], error)
 	GetDailySales(context.Context, *connect.Request[pos.GetDailySalesRequest]) (*connect.Response[pos.GetDailySalesResponse], error)
 	GetProductSales(context.Context, *connect.Request[pos.GetProductSalesRequest]) (*connect.Response[pos.GetProductSalesResponse], error)
 	// 売上分析用のメソッド
@@ -369,6 +374,12 @@ func NewPosServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...
 			connect.WithSchema(posServicePostDiscountMethodDescriptor),
 			connect.WithClientOptions(opts...),
 		),
+		deleteDiscount: connect.NewClient[pos.DeleteDiscountRequest, common.Empty](
+			httpClient,
+			baseURL+PosServiceDeleteDiscountProcedure,
+			connect.WithSchema(posServiceDeleteDiscountMethodDescriptor),
+			connect.WithClientOptions(opts...),
+		),
 		getDailySales: connect.NewClient[pos.GetDailySalesRequest, pos.GetDailySalesResponse](
 			httpClient,
 			baseURL+PosServiceGetDailySalesProcedure,
@@ -426,6 +437,7 @@ type posServiceClient struct {
 	getSeats                *connect.Client[common.Empty, pos.GetSeatsResponse]
 	getDiscounts            *connect.Client[common.Empty, pos.GetDiscountsResponse]
 	postDiscount            *connect.Client[pos.PostDiscountRequest, common.Empty]
+	deleteDiscount          *connect.Client[pos.DeleteDiscountRequest, common.Empty]
 	getDailySales           *connect.Client[pos.GetDailySalesRequest, pos.GetDailySalesResponse]
 	getProductSales         *connect.Client[pos.GetProductSalesRequest, pos.GetProductSalesResponse]
 	getSalesByTimeSlot      *connect.Client[pos.GetSalesByTimeSlotRequest, pos.GetSalesByTimeSlotResponse]
@@ -572,6 +584,11 @@ func (c *posServiceClient) PostDiscount(ctx context.Context, req *connect.Reques
 	return c.postDiscount.CallUnary(ctx, req)
 }
 
+// DeleteDiscount calls cafelogos.pos.PosService.DeleteDiscount.
+func (c *posServiceClient) DeleteDiscount(ctx context.Context, req *connect.Request[pos.DeleteDiscountRequest]) (*connect.Response[common.Empty], error) {
+	return c.deleteDiscount.CallUnary(ctx, req)
+}
+
 // GetDailySales calls cafelogos.pos.PosService.GetDailySales.
 func (c *posServiceClient) GetDailySales(ctx context.Context, req *connect.Request[pos.GetDailySalesRequest]) (*connect.Response[pos.GetDailySalesResponse], error) {
 	return c.getDailySales.CallUnary(ctx, req)
@@ -623,6 +640,7 @@ type PosServiceHandler interface {
 	GetSeats(context.Context, *connect.Request[common.Empty]) (*connect.Response[pos.GetSeatsResponse], error)
 	GetDiscounts(context.Context, *connect.Request[common.Empty]) (*connect.Response[pos.GetDiscountsResponse], error)
 	PostDiscount(context.Context, *connect.Request[pos.PostDiscountRequest]) (*connect.Response[common.Empty], error)
+	DeleteDiscount(context.Context, *connect.Request[pos.DeleteDiscountRequest]) (*connect.Response[common.Empty], error)
 	GetDailySales(context.Context, *connect.Request[pos.GetDailySalesRequest]) (*connect.Response[pos.GetDailySalesResponse], error)
 	GetProductSales(context.Context, *connect.Request[pos.GetProductSalesRequest]) (*connect.Response[pos.GetProductSalesResponse], error)
 	// 売上分析用のメソッド
@@ -804,6 +822,12 @@ func NewPosServiceHandler(svc PosServiceHandler, opts ...connect.HandlerOption) 
 		connect.WithSchema(posServicePostDiscountMethodDescriptor),
 		connect.WithHandlerOptions(opts...),
 	)
+	posServiceDeleteDiscountHandler := connect.NewUnaryHandler(
+		PosServiceDeleteDiscountProcedure,
+		svc.DeleteDiscount,
+		connect.WithSchema(posServiceDeleteDiscountMethodDescriptor),
+		connect.WithHandlerOptions(opts...),
+	)
 	posServiceGetDailySalesHandler := connect.NewUnaryHandler(
 		PosServiceGetDailySalesProcedure,
 		svc.GetDailySales,
@@ -886,6 +910,8 @@ func NewPosServiceHandler(svc PosServiceHandler, opts ...connect.HandlerOption) 
 			posServiceGetDiscountsHandler.ServeHTTP(w, r)
 		case PosServicePostDiscountProcedure:
 			posServicePostDiscountHandler.ServeHTTP(w, r)
+		case PosServiceDeleteDiscountProcedure:
+			posServiceDeleteDiscountHandler.ServeHTTP(w, r)
 		case PosServiceGetDailySalesProcedure:
 			posServiceGetDailySalesHandler.ServeHTTP(w, r)
 		case PosServiceGetProductSalesProcedure:
@@ -1013,6 +1039,10 @@ func (UnimplementedPosServiceHandler) GetDiscounts(context.Context, *connect.Req
 
 func (UnimplementedPosServiceHandler) PostDiscount(context.Context, *connect.Request[pos.PostDiscountRequest]) (*connect.Response[common.Empty], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("cafelogos.pos.PosService.PostDiscount is not implemented"))
+}
+
+func (UnimplementedPosServiceHandler) DeleteDiscount(context.Context, *connect.Request[pos.DeleteDiscountRequest]) (*connect.Response[common.Empty], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("cafelogos.pos.PosService.DeleteDiscount is not implemented"))
 }
 
 func (UnimplementedPosServiceHandler) GetDailySales(context.Context, *connect.Request[pos.GetDailySalesRequest]) (*connect.Response[pos.GetDailySalesResponse], error) {

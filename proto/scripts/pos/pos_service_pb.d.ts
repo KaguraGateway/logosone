@@ -1736,6 +1736,22 @@ export declare type ProductSale = Message<"cafelogos.pos.ProductSale"> & {
 export declare const ProductSaleSchema: GenMessage<ProductSale>;
 
 /**
+ * @generated from message cafelogos.pos.DeleteDiscountRequest
+ */
+export declare type DeleteDiscountRequest = Message<"cafelogos.pos.DeleteDiscountRequest"> & {
+  /**
+   * @generated from field: string discount_id = 1;
+   */
+  discountId: string;
+};
+
+/**
+ * Describes the message cafelogos.pos.DeleteDiscountRequest.
+ * Use `create(DeleteDiscountRequestSchema)` to create a new message.
+ */
+export declare const DeleteDiscountRequestSchema: GenMessage<DeleteDiscountRequest>;
+
+/**
  * @generated from enum cafelogos.pos.ProductType
  */
 export enum ProductType {
@@ -2020,6 +2036,14 @@ export declare const PosService: GenService<{
   postDiscount: {
     methodKind: "unary";
     input: typeof PostDiscountRequestSchema;
+    output: typeof EmptySchema;
+  },
+  /**
+   * @generated from rpc cafelogos.pos.PosService.DeleteDiscount
+   */
+  deleteDiscount: {
+    methodKind: "unary";
+    input: typeof DeleteDiscountRequestSchema;
     output: typeof EmptySchema;
   },
   /**

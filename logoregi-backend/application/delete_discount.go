@@ -23,7 +23,7 @@ func NewDeleteDiscountUseCase(i *do.Injector) (DeleteDiscount, error) {
 
 func (uc *deleteDiscountUseCase) Execute(ctx context.Context, id string) error {
 	if len(id) == 0 {
-		return ErrInvalidParam
+		return ErrDiscountIdRequired
 	}
 
 	ctx, cancel := context.WithTimeout(ctx, CtxTimeoutDur)

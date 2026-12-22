@@ -19,7 +19,7 @@ func (s *GrpcServer) DeleteDiscount(ctx context.Context, req *connect.Request[po
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, connect.NewError(connect.CodeNotFound, err)
 		}
-		if errors.Is(err, application.ErrInvalidParam) {
+		if errors.Is(err, application.ErrDiscountIdRequired) {
 			return nil, connect.NewError(connect.CodeInvalidArgument, err)
 		}
 		log.Printf("%v", err)

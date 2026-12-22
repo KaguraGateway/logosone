@@ -2,7 +2,6 @@ package grpc_server
 
 import (
 	"context"
-	"database/sql"
 	"log"
 
 	"connectrpc.com/connect"
@@ -16,7 +15,7 @@ import (
 func (s *GrpcServer) DeleteDiscount(ctx context.Context, req *connect.Request[pos.DeleteDiscountRequest]) (*connect.Response[common.Empty], error) {
 	usecase := do.MustInvoke[application.DeleteDiscount](s.i)
 	if err := usecase.Execute(ctx, req.Msg.DiscountId); err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
+		if errors.Is(err, application.ErrDiscountNotFound) {
 			return nil, connect.NewError(connect.CodeNotFound, err)
 		}
 		if errors.Is(err, application.ErrDiscountIdRequired) {

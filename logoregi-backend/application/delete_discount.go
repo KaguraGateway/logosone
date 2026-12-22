@@ -2,8 +2,10 @@ package application
 
 import (
 	"context"
+	"database/sql"
 
 	"github.com/KaguraGateway/logosone/logoregi-backend/domain/repository"
+	"github.com/cockroachdb/errors"
 	"github.com/samber/do"
 )
 
@@ -29,5 +31,12 @@ func (uc *deleteDiscountUseCase) Execute(ctx context.Context, id string) error {
 	ctx, cancel := context.WithTimeout(ctx, CtxTimeoutDur)
 	defer cancel()
 
-	return uc.discountRepo.Delete(ctx, id)
+	if err := uc.discountRepo.Delete(ctx, id); err != nil {
+		// 存在しないIDか、別の画面などで先に削除されていた場合
+		if errors.Is(err, sql.ErrNoRows) {
+			return ErrDiscountNotFound
+		}
+		return err
+	}
+	return nil
 }
